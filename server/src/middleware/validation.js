@@ -56,3 +56,5 @@ export const contactSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.').max(80),
   message: z.string().trim().min(10, 'Message must be at least 10 characters.').max(500),
 });
+
+export const attendanceSchema = z.object({ hours: z.number().min(0).max(24).multipleOf(0.25) });

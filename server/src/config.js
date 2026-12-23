@@ -1,7 +1,5 @@
 // config.js: all secrets and settings come from environment variables (never hard-coded).
 import 'dotenv/config';
-import dns from 'node:dns';
-dns.setServers(['8.8.8.8', '1.1.1.1']);
 function required(name) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing environment variable: ${name}. Copy .env.example to .env.`);

@@ -1,3 +1,4 @@
+import { today } from '../day.js';
 import { Router } from 'express';
 import { Opportunity } from '../models/Opportunity.js';
 import { Application } from '../models/Application.js';
@@ -13,7 +14,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 // GET /api/opportunities?q=&category=&location=&availability=&sort=&limit=   (public search + filter)
 router.get('/', wrap(async (req, res) => {
   const { q, category, location, availability, sort } = req.query;
-  const filter = {};
+  const filter = { deadline: { $gte: today() } };
   if (str(q)) { const rx = new RegExp(escapeRegex(str(q)), 'i'); filter.$or = [{ title: rx }, { organization: rx }, { description: rx }]; }
   if (str(category) && category !== 'all') filter.category = str(category);
   if (str(location) && location !== 'all') filter.location = new RegExp(escapeRegex(str(location)), 'i');
@@ -70,7 +71,10 @@ router.put('/:id', requireAuth, requireRole('organizer'), validate(opportunitySc
 
 router.delete('/:id', requireAuth, requireRole('organizer'), wrap(async (req, res) => {
   const opp = await loadOwned(req, res); if (!opp) return;
-  await Application.deleteMany({ opportunity: opp._id });
+  if (await Application.exists({ opportunity: opp._id, 'attendance.hours': { $exists: true } })) {
+    return res.status(409).json({ error: 'Events with attendance records must be retained.' });
+  }
+  await Application.deleteMany({ opportunity: opp._id, 'attendance.hours': { $exists: false } });
   await opp.deleteOne();
   res.status(204).end();
 }));

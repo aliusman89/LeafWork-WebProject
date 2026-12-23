@@ -7,6 +7,14 @@ const applicationSchema = new mongoose.Schema({
   phone: { type: String, required: true, match: /^(\+92|0)3[0-9]{2}-?[0-9]{7}$/ },
   department: { type: String, required: true, trim: true, minlength: 3, maxlength: 80 },
   motivation: { type: String, required: true, trim: true, minlength: 20, maxlength: 400 },
+  attendance: {
+    hours: { type: Number, min: 0, max: 24 },
+    recordedAt: Date,
+    recordedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    title: String,
+    organization: String,
+    eventDate: Date,
+  },
   status: { type: String, enum: ['pending', 'accepted', 'declined'], default: 'pending' },
 }, { timestamps: true });
 

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.log
+Leafwork_Assignment3_Report.docx
+server/mongo-mem-*/
+server/*.mdmp

@@ -1,29 +1,26 @@
-// API tests. They need a MongoDB test database:  MONGODB_URI_TEST=mongodb://127.0.0.1:27017/leafwork_test npm test
+import { localDatabase } from '../localDatabase.js';
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import mongoose from 'mongoose';
 
-const testUri = process.env.MONGODB_URI_TEST;
-if (!testUri) console.log('MONGODB_URI_TEST not set: API tests skipped.');
-
-describe('Leafwork API', { skip: !testUri }, () => {
+let db;
+describe('Leafwork API', () => {
   let app; const ctx = {};
   const post = (url, body, token) => { const r = request(app).post(url).send(body); return token ? r.set('Authorization', 'Bearer ' + token) : r; };
   const auth = (r, token) => r.set('Authorization', 'Bearer ' + token);
   const student = (n) => ({ fullName: 'Student ' + n, email: `s${n}@test.example`, password: 'password123', role: 'student', studentId: '10000' + n });
   const form = { phone: '0300-1234567', department: 'Computer Science', motivation: 'I want to help my community and learn new skills.' };
   const oppBody = { title: 'Test Drive', organization: 'Test Org', description: 'A valid description for the test.', category: 'Environment',
-    location: 'Islamabad', eventDate: '2026-12-20', deadline: '2026-12-15', duration: '2 hours', totalVolunteers: 2 };
+    location: 'Islamabad', eventDate: '2099-12-20', deadline: '2099-12-15', duration: '2 hours', totalVolunteers: 2 };
 
   before(async () => {
-    process.env.NODE_ENV = 'test'; process.env.MONGODB_URI = testUri; process.env.JWT_SECRET = 'test-secret-test-secret'; process.env.ORGANIZER_INVITE_CODE = 'invite-123';
+    process.env.NODE_ENV = 'test'; db = await localDatabase(); process.env.JWT_SECRET = 'test-secret-test-secret'; process.env.ORGANIZER_INVITE_CODE = 'invite-123';
     app = (await import('../src/app.js')).default;
-    await mongoose.connect(testUri);
-    assert.ok(mongoose.connection.name.includes('test'), 'Refusing to wipe a database whose name does not contain "test"');
-    await mongoose.connection.dropDatabase();
+    await mongoose.connect(process.env.MONGODB_URI);
+    await Promise.all(Object.values(mongoose.models).map(model => model.init()));
   });
-  after(async () => { await mongoose.connection.dropDatabase(); await mongoose.disconnect(); });
+  after(async () => { await mongoose.disconnect(); await db?.stop(); });
 
   it('1. rejects invalid registration (422 with field errors)', async () => {
     const res = await post('/api/auth/register', { fullName: 'X', email: 'bad', password: '1' });
