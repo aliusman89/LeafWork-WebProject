@@ -222,3 +222,13 @@ dialog { width: min(680px, calc(100% - 24px)); }
   .bar-row { grid-template-columns: 110px 1fr 28px; }
   .detail-layout { padding-top: 16px; }
 }
+
+.record { margin: 1.5rem 0; padding: clamp(1rem, 4vw, 2rem); border-radius: 18px; background: #e6f4e9; color: #154735; overflow-wrap: anywhere; }
+.record > strong { font-size: 1.35rem; }
+.record .entry { padding-top: 1rem; margin: 1rem 0 0; border-top: 1px solid #a3cbb3; break-inside: avoid; }
+.attendance { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-top: 1rem; }
+.attendance input { display: block; padding: .55rem; border: 1px solid #637d71; border-radius: .5rem; }
+@media print {
+  body:has(.portfolio) #root > :not(main), .portfolio > :not(.record), .record button { display: none !important; }
+  .portfolio, .record { color: black; background: white; margin: 0; padding: 0; }
+}

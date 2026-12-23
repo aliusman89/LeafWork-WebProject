@@ -69,7 +69,7 @@ export default function Home() {
       <section className="hero container">
         <div className="hero-text">
           <h1>Make your time matter.</h1>
-          <p>Discover meaningful volunteering opportunities, connect with communities and make a difference beyond the classroom.</p>
+          <p>Find a local project, apply for a spot and build a printable record of your volunteer hours.</p>
           <div className="hero-actions">
             <Link className="btn btn-primary" to="/opportunities">Browse Opportunities</Link>
             <Link className="text-link" to="/#how-it-works">Learn more</Link>

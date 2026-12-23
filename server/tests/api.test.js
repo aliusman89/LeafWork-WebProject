@@ -95,4 +95,30 @@ describe('Leafwork API', () => {
     assert.equal((await auth(request(app).delete('/api/opportunities/' + ctx.opp), ctx.o1)).status, 204);
     assert.equal(await mongoose.connection.db.collection('applications').countDocuments({}), 0);
   });
+
+  it('13. enforces deadlines, attendance ownership, state and quarter-hour limits', async () => {
+    const create = await post('/api/opportunities', oppBody, ctx.o1);
+    const id = create.body.opportunity._id;
+    const applied = await post('/api/applications', { ...form, opportunityId: id }, ctx.s1);
+    const path = '/api/applications/' + applied.body.application._id;
+    const mark = (hours, token = ctx.o1) => auth(request(app).patch(path + '/attendance').send({ hours }), token);
+    const event = '/api/opportunities/' + id;
+    const past = { ...oppBody, deadline: '2020-01-01', eventDate: '2020-01-02' };
+    await auth(request(app).put(event).send(past), ctx.o1).expect(200);
+    await post('/api/applications', { ...form, opportunityId: id }, ctx.s2).expect(409);
+    await mark(2).expect(409);
+    await auth(request(app).patch(path + '/status').send({ status: 'accepted' }), ctx.o1).expect(200);
+    await auth(request(app).put(event).send(oppBody), ctx.o1).expect(200);
+    await mark(2).expect(409);
+    await auth(request(app).put(event).send(past), ctx.o1).expect(200);
+    for (const h of [-1, 25, 1.2, '3']) await mark(h).expect(422);
+    for (const token of [ctx.s1, ctx.o2]) await mark(2, token).expect(403);
+    const results = await Promise.all([mark(2.5), mark(2.5)]);
+    assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+    await auth(request(app).delete(path), ctx.s1).expect(409);
+    await auth(request(app).delete(event), ctx.o1).expect(409);
+    const mine = await auth(request(app).get('/api/applications/mine'), ctx.s1);
+    assert.equal(mine.body.applications[0].attendance.hours, 2.5);
+    assert.equal((await request(app).get('/api/opportunities')).body.opportunities.length, 0);
+  });
 });

@@ -7,7 +7,7 @@ import { useToast } from '../components/Toast.jsx';
 import { Loading, ErrorBox } from '../components/States.jsx';
 import ApplicationForm from '../components/ApplicationForm.jsx';
 import SlotMeter from '../components/SlotMeter.jsx';
-import { fmtDate } from '../format.js';
+import { campusToday, dateInput, fmtDate } from '../format.js';
 
 export default function OpportunityDetail() {
   const { id } = useParams();
@@ -20,6 +20,7 @@ export default function OpportunityDetail() {
   if (loading) return <div className="container section"><Loading /></div>;
   if (error) return <div className="container section"><ErrorBox message={error} onRetry={reload} /></div>;
   const o = data.opportunity;
+  const closed = dateInput(o.deadline) < campusToday();
   const full = o.availableSlots === 0;
 
   async function apply(values) {
@@ -41,7 +42,7 @@ export default function OpportunityDetail() {
           <p>{o.description}</p>
           <dl className="details">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <SlotMeter available={o.availableSlots} total={o.totalVolunteers} />
-          <p className={'status' + (full ? ' full' : '')}>{full ? 'Currently Fully Booked.' : 'Applications open'}</p>
+          <p className={'status' + (full ? ' full' : '')}>{closed ? 'Applications closed' : full ? 'Currently Fully Booked.' : 'Applications open'}</p>
         </article>
 
         <aside className="panel" aria-label="Apply">
@@ -49,7 +50,7 @@ export default function OpportunityDetail() {
           {applied ? (
             <div className="success-box"><p>Your application has been submitted successfully! Thank you for choosing to make a difference.</p>
               <Link to="/my-applications">View my applications</Link></div>
-          ) : full ? <p>Currently Fully Booked.</p>
+          ) : closed ? <p>The deadline has passed.</p> : full ? <p>Currently Fully Booked.</p>
           : !user ? <p><Link to="/login" state={{ from: location.pathname }}>Sign in</Link> or <Link to="/register">create a student account</Link> to apply.</p>
           : user.role !== 'student' ? <p>Organizer accounts can post opportunities but not apply. Use a student account to apply.</p>
           : <><p className="muted">Applying as {user.fullName} ({user.email})</p><ApplicationForm submitLabel="Submit application" onSubmit={apply} /></>}

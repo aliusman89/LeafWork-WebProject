@@ -7,7 +7,7 @@ import { Loading, ErrorBox, Empty } from '../components/States.jsx';
 import Modal from '../components/Modal.jsx';
 import Field from '../components/Field.jsx';
 import SlotMeter from '../components/SlotMeter.jsx';
-import { CATEGORIES, fmtDate, dateInput } from '../format.js';
+import { campusToday, CATEGORIES, fmtDate, dateInput } from '../format.js';
 
 function OpportunityForm({ initial, onSubmit }) {
   const [v, setV] = useState(initial);
@@ -42,6 +42,33 @@ function OpportunityForm({ initial, onSubmit }) {
   );
 }
 
+function Attendance({ application, opp, reload }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const hours = application.attendance?.hours;
+  if (hours != null) return <strong>{hours ? hours + ' hours verified' : 'Marked absent'}</strong>;
+  if (dateInput(opp.eventDate) > campusToday()) return <p>Attendance opens on {fmtDate(opp.eventDate)}.</p>;
+
+  async function save(event) {
+    event.preventDefault();
+    const value = Number(event.currentTarget.elements.hours.value);
+    const action = value ? 'Verify ' + value + ' hours for ' : 'Mark absent: ';
+    if (!window.confirm(action + application.user.fullName + '? This is permanent.')) return;
+    setBusy(true);
+    try {
+      await api('/applications/' + application._id + '/attendance', { method: 'PATCH', body: { hours: value } });
+      reload();
+    } catch (err) { setError(err.message); setBusy(false); }
+  }
+  return <form onSubmit={save} className="attendance">
+    <label>Hours served (0 if absent)
+      <input type="number" name="hours" required min="0" max="24" step="0.25" placeholder="e.g. 2.5" />
+    </label>
+    <button className="btn btn-primary btn-sm" disabled={busy}>Record attendance</button>
+    {error && <p role="alert">{error}</p>}
+  </form>;
+}
+
 function Applicants({ opp, onChanged }) {
   const toast = useToast();
   const { data, loading, error, reload } = useFetch(() => api(`/opportunities/${opp._id}/applications`), [opp._id]);
@@ -57,6 +84,7 @@ function Applicants({ opp, onChanged }) {
       <div className="toolbar"><strong>{a.user?.fullName}</strong><span className={'pill pill-' + a.status}>{a.status}</span></div>
       <p className="muted">{a.user?.email} · ID {a.user?.studentId} · {a.department} · {a.phone}</p>
       <p>{a.motivation}</p>
+      {a.status === 'accepted' && <Attendance application={a} opp={opp} reload={reload} />}
       {a.status === 'pending' && <div className="app-actions">
         <button className="btn btn-primary btn-sm" onClick={() => review(a, 'accepted')}>Accept</button>
         <button className="btn btn-danger btn-sm" onClick={() => review(a, 'declined')}>Decline</button></div>}
