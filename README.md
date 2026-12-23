@@ -1,52 +1,41 @@
-# Leafwork – Volunteer Opportunity Board (Assignment 3: MERN)
+# Leafwork | Campus volunteering and service records
 
-**Assigned idea:** #10 – Volunteer Opportunity Board
-**Instructor rule / data variant:** _write your assigned rule here_
-**Stage:** Assignment 3. React + Express + MongoDB version of the application built in `assignment-1-html` and `assignment-2-php`.
+Web Engineering project, idea #10. Students find placements, apply and print a history of hours confirmed by organizers. See the [project report and diagrams](REPORT.md) and [team evidence and viva guide](TEAM.md). Instructor approval and student attribution remain pending.
 
-## What it does
-Students browse, search and filter volunteering opportunities, apply, and manage their applications. **Organizers** (new role) post and manage their own opportunities, and review applicants.
+## Local demonstration
 
-**New feature beyond Assignment 2:** organizer accounts with a dashboard to create, edit and delete opportunities, see applicants and accept or decline them (declining frees the spot). A public **summary view** (totals and opportunities per category) is on the home page.
+Use Node 22 or 24 and npm. Run from the repository root in two PowerShell terminals. First use requires internet for npm and the MongoDB 7.0.24 binary. Reserve about 1 GB of working space. Leave ports 5000 and 5173 free. Use the default client configuration with VITE_API_URL unset.
 
-## Folder structure
-```
-assignment-3-mern/
-├── server/   Express REST API + MongoDB (Mongoose)
-│   ├── src/  app.js, index.js, config.js, seed.js, models/, routes/, middleware/
-│   └── tests/api.test.js
-└── client/   React (Vite) interface
-    └── src/  pages/, components/, context/, api.js
-```
+**Terminal 1**
 
-## Setup
-Requirements: Node.js 20+ and MongoDB (local install, or a free MongoDB Atlas cluster).
-
-**1. API**
-```
+```powershell
 cd server
-npm install
-copy .env.example .env        (Mac/Linux: cp .env.example .env)
+npm.cmd ci
+npm.cmd run demo
 ```
-Edit `.env`: set `MONGODB_URI`, a long random `JWT_SECRET`, and an `ORGANIZER_INVITE_CODE`. Then:
-```
-npm run seed        # demo data (clears the database!)
-npm run dev         # http://localhost:5000
-```
-**2. Client** (second terminal)
-```
+
+**Terminal 2**
+
+```powershell
 cd client
-npm install
-npm run dev         # http://localhost:5173  (requests to /api are proxied to port 5000)
+npm.cmd ci
+npm.cmd run dev
 ```
-Demo logins after seeding (password `Demo1234!`): `organizer@demo.example`, `student@demo.example`.
 
-**3. Tests** (needs MongoDB; uses a separate database whose name must contain "test")
-```
-cd server
-set MONGODB_URI_TEST=mongodb://127.0.0.1:27017/leafwork_test      (Mac/Linux: export ...)
-npm test
-```
+Open [Leafwork](http://localhost:5173). The temporary MongoDB instance starts with demo data and resets on restart. No Atlas account or .env required. Use Ctrl+C to stop each terminal. On macOS or Linux replace npm.cmd with npm.
+
+1. Sign in as student@demo.example with password `Demo1234!`. Apply to Teaching & Mentoring using 0300-1234567, Computer Science and a motivation of 20 to 400 characters.
+2. Sign out and use organizer@demo.example with the same password. In Dashboard open Applicants for Teaching & Mentoring. Accept Ayesha. The event is in the future so attendance must wait.
+3. Open Applicants for Community Clean-up Drive. This past event has two accepted students. Record 2 hours for Ayesha and 0 for Hira to demonstrate absence. Check the name before confirming because this action is permanent.
+4. Return as the student. In My applications check the total and print or save as PDF. Reload to verify persistence within the session.
+
+## Persistent local installation
+
+Start MongoDB locally or use a dedicated Atlas database. In server, after installing dependencies, copy .env.example to .env **only if there is no existing configuration**. Set MONGODB_URI, JWT_SECRET and ORGANIZER_INVITE_CODE. Generate separate values twice with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep port 5000 for the proxy. Run `npm run seed` once only on an empty database ending in _demo for sample accounts. Use `npm start` for persistent storage and start the client as above. Never seed a public installation.
+
+## Verification
+
+From server run `npm test`. Each suite starts a disposable database and ignores the configured database URI. From client run `npm run build`. Health endpoint at http://127.0.0.1:5000/api/health.
 
 ## Roles and permissions
 | Action | Anonymous | Student | Organizer |
@@ -68,30 +57,18 @@ npm test
 | GET `/opportunities/mine` | own listings with applicant counts | organizer | 200 |
 | POST `/opportunities` | create | organizer | 201 / 401, 403, 422 |
 | PUT `/opportunities/:id` | update | owner | 200 / 403, 404, 422 |
-| DELETE `/opportunities/:id` | delete (and its applications) | owner | 204 / 403, 404 |
+| DELETE `/opportunities/:id` | delete before attendance | owner | 204 / 403, 404, 409 |
 | GET `/opportunities/:id/applications` | applicants | owner | 200 / 403 |
 | GET `/applications/mine` | my applications | student | 200 |
 | POST `/applications` | apply (takes one slot atomically) | student | 201 / 409 duplicate or full, 422 |
 | PUT `/applications/:id` | edit pending application | owner | 200 / 403, 409 |
-| DELETE `/applications/:id` | withdraw (frees slot) | owner | 204 / 403 |
+| DELETE `/applications/:id` | withdraw before attendance | owner | 204 / 403 |
 | PATCH `/applications/:id/status` | accept / decline | organizer of that opportunity | 200 / 403, 409 |
+| PATCH `/applications/:id/attendance` | record hours once for accepted volunteer | event owner | 200 / 401, 403, 404, 409, 422 |
 | GET `/stats/summary` | totals + per category | – | 200 |
 | POST `/contact` | contact form message | – | 201 / 422 |
 
 Errors are JSON: `{ "error": "message", "errors": { "field": "message" } }`.
-
-## PHP data model to MongoDB mapping
-| Assignment 2 (SQLite/PHP) | Assignment 3 (MongoDB) | Notes |
-|---|---|---|
-| `users` table (id, full_name, email, student_id, password_hash) | `users` collection (`fullName`, `email` unique, `studentId`, `passwordHash`) | new `role` (`student`/`organizer`) and `organization` |
-| `opportunities` table | `opportunities` collection | same fields; ISO date strings become real `Date`s; new `organizer` reference to the owning user |
-| `applications` table with `UNIQUE(user_id, opportunity_id)` | `applications` collection with unique compound index `{user, opportunity}` | `user_id`/`opportunity_id` become ObjectId references; new `status` (`pending/accepted/declined`) |
-| SQL `INTEGER PRIMARY KEY` ids | `_id` ObjectId | |
-| `CHECK(available_slots >= 0)` and transaction | `min: 0` plus atomic `findOneAndUpdate({availableSlots: {$gt: 0}}, {$inc: {availableSlots: -1}})` | MongoDB standalone has no multi-document transaction here, so the slot is taken first and given back if saving fails |
-| PHP `validate_*` functions | zod schemas (`middleware/validation.js`) plus Mongoose schema rules | |
-| PHP sessions + CSRF token | JWT in `Authorization: Bearer` header | no cookies, so CSRF does not apply |
-| `password_hash()` | `bcryptjs` | |
-| (none) | `messages` collection | contact form is now stored |
 
 ## Security and configuration
 - Secrets (`MONGODB_URI`, `JWT_SECRET`, `ORGANIZER_INVITE_CODE`) are environment variables; `.env` is git-ignored and only `.env.example` is committed.
@@ -107,9 +84,7 @@ Errors are JSON: `{ "error": "message", "errors": { "field": "message" } }`.
 - Client: Netlify or Vercel. Root `client`, build `npm run build`, output `dist`, and set `VITE_API_URL=https://YOUR-API/api`. `public/_redirects` handles page refreshes on Netlify.
 - If you do not deploy, demonstrate locally with the steps above.
 
-## Screenshots
-Add screenshots: home summary, opportunities with filters, details and apply, my applications, organizer dashboard, applicants review, test output.
-
-
 ## Attribution
 Fonts: DM Sans and Inter (Google Fonts, SIL OFL). Hero illustration: original SVG. Libraries: React, React Router, Vite, Express, Mongoose, zod, bcryptjs, jsonwebtoken, helmet, cors, express-rate-limit, supertest (all MIT licensed).
+
+Original MERN source and hero supplied with Leafwork Assignment 3. MongoDB Memory Server Core runs the local demo and tests. OpenAI Codex assisted with project design, implementation, Git setup, testing and documentation. See TEAM.md for individual evidence.
