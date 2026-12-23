@@ -9,8 +9,11 @@ test('demo seed supports organizer verification and student retrieval after reco
   try {
     process.env.SEED_PASSWORD = 'Demo1234!';
     await import('../src/seed.js');
-    await mongoose.connect(process.env.MONGODB_URI);
-    const api = request((await import('../src/app.js')).default);
+    const api = request((await import('../../api/index.mjs')).default);
+    await Promise.all([
+      api.get('/api/health').expect(200, { ok: true }),
+      api.get('/api/opportunities?limit=1').expect(200).expect(res => assert.equal(res.body.opportunities.length, 1)),
+    ]);
     async function login(role) {
       const response = await api.post('/api/auth/login').send({
         email: role + '@demo.example', password: process.env.SEED_PASSWORD,

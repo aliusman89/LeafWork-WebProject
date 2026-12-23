@@ -78,13 +78,14 @@ Errors are JSON: `{ "error": "message", "errors": { "field": "message" } }`.
 - Search text is regex-escaped; React escapes all output; `helmet` headers; CORS limited to `CLIENT_ORIGIN`; JSON body limit 20 kb.
 - The JWT is kept in `localStorage`. This is simple and avoids CSRF, but it is readable by scripts if an XSS bug ever existed. Browser storage also keeps the last category filter.
 
-## Deployment (optional)
-- Database: MongoDB Atlas free cluster (copy its connection string into `MONGODB_URI`).
-- API: Render or Railway. Root `server`, start command `npm start`, set the four environment variables, and set `CLIENT_ORIGIN` to the client URL.
-- Client: Netlify or Vercel. Root `client`, build `npm run build`, output `dist`, and set `VITE_API_URL=https://YOUR-API/api`. `public/_redirects` handles page refreshes on Netlify.
-- If you do not deploy, demonstrate locally with the steps above.
+## Deploy to Vercel
+
+1. Import this repository with the repository root as the project directory. Use the Other preset and leave build overrides off. The root vercel.json builds client/dist and routes API requests to api/index.mjs.
+2. Set MONGODB_URI to the existing Atlas database URI in the production environment. Set JWT_SECRET and ORGANIZER_INVITE_CODE privately in the same environment. Leave VITE_API_URL unset so the browser uses /api on the same domain.
+3. Confirm Atlas permits connections from the deployment network. Do not run the demo or seed scripts on the live database.
+4. Deploy and check /api/health for a successful database ping, /api/opportunities for JSON and /opportunities for the React page. Check login and refresh a nested page before sharing the URL.
 
 ## Attribution
-Fonts: DM Sans and Inter (Google Fonts, SIL OFL). Hero illustration: original SVG. Libraries: React, React Router, Vite, Express, Mongoose, zod, bcryptjs, jsonwebtoken, helmet, cors, express-rate-limit, supertest (all MIT licensed).
+Fonts: DM Sans and Inter (Google Fonts, SIL OFL). The original hero.svg came from Assignment 3. The new leaf logo and Islamabad landscape are original AI-assisted SVGs. Libraries: React, React Router, Vite, Express, Mongoose, zod, bcryptjs, jsonwebtoken, helmet, cors, express-rate-limit, supertest (all MIT licensed).
 
 Original MERN source and hero supplied with Leafwork Assignment 3. MongoDB Memory Server Core runs the local demo and tests. OpenAI Codex assisted with project design, implementation, Git setup, testing and documentation. See TEAM.md for individual evidence.

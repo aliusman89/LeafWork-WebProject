@@ -1,0 +1,16 @@
+.env*
+**/.env*
+.git
+.ui-check
+**/node_modules
+**/dist
+*.docx
+*.md
+**/*.log
+server/mongo-mem-*
+server/*.mdmp
+server/tests
+server/demo.js
+server/localDatabase.js
+server/src/seed.js
+server/src/index.js
