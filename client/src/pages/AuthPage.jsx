@@ -34,7 +34,7 @@ export default function AuthPage({ mode }) {
     <div className="container section">
       <div className="narrow panel">
         <h1 style={{ fontSize: '1.6rem' }}>{register ? 'Create an account' : 'Sign in'}</h1>
-        <p className="muted">{register ? 'Use sample details only, not real student data.' : 'Sign in to apply and manage your applications.'}</p>
+        <p className="muted">{register ? 'Use sample details only, not real student data.' : 'Manage your applications or organize an event.'}</p>
         <form onSubmit={submit}>
           {register && (
             <div className="radio-row" role="radiogroup" aria-label="Account type">

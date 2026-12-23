@@ -31,6 +31,9 @@ function OpportunityForm({ initial, onSubmit }) {
         <Field label="Event date" id="o-date" error={errors.eventDate}><input id="o-date" type="date" required value={v.eventDate} onChange={set('eventDate')} /></Field>
         <Field label="Application deadline" id="o-dead" error={errors.deadline}><input id="o-dead" type="date" required value={v.deadline} onChange={set('deadline')} /></Field>
       </div>
+      {v.deadline && v.deadline < campusToday() && (
+        <p className="closed" role="status">This deadline has passed. Students won’t see this listing.</p>
+      )}
       <div className="row">
         <Field label="Duration" id="o-dur" error={errors.duration}><input id="o-dur" required maxLength={30} placeholder="3 hours" value={v.duration} onChange={set('duration')} /></Field>
         <Field label="Volunteers required" id="o-total" error={errors.totalVolunteers}><input id="o-total" type="number" min={1} max={500} required value={v.totalVolunteers} onChange={set('totalVolunteers')} /></Field>
@@ -132,6 +135,9 @@ export default function Organizer() {
           : <div className="org-list">{opps.map((o) => (
               <div className="org-row" key={o._id}>
                 <div><h3>{o.title}</h3><p>{o.location} · {fmtDate(o.eventDate)}</p>
+                  {dateInput(o.deadline) < campusToday()
+                    ? <p className="closed">Applications closed · {fmtDate(o.deadline)}</p>
+                    : <p>Apply by {fmtDate(o.deadline)}</p>}
                   <div className="counts"><span className="pill pill-pending">{o.counts.pending} pending</span><span className="pill pill-accepted">{o.counts.accepted} accepted</span><span className="pill pill-declined">{o.counts.declined} declined</span></div></div>
                 <SlotMeter available={o.availableSlots} total={o.totalVolunteers} />
                 <div className="app-actions">

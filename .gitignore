@@ -6,3 +6,5 @@ dist/
 Leafwork_Assignment3_Report.docx
 server/mongo-mem-*/
 server/*.mdmp
+/.ui-check/
+.vercel/

@@ -52,8 +52,8 @@ export default function MyApplications() {
             <li className="app-item" key={a._id}>
               <div className="toolbar"><h3>{a.opportunity?.title}</h3><span className={'pill pill-' + a.status}>{a.attendance?.hours == null ? a.status : a.attendance.hours ? 'Completed' : 'Absent'}</span></div>
               <p className="muted">{a.opportunity?.organization} · {a.opportunity?.location} · {a.opportunity && fmtDate(a.opportunity.eventDate)}</p>
-              <p>Phone: {a.phone} · Department: {a.department}</p>
-              <p>Motivation: {a.motivation}</p>
+              <details><summary>Application details</summary><p>Phone: {a.phone} · Department: {a.department}</p>
+              <p>Motivation: {a.motivation}</p></details>
               <div className="app-actions">
                 {a.status === 'pending' && <button className="btn btn-secondary btn-sm" onClick={() => setEditing(a)}>Edit</button>}
                 {a.attendance?.hours == null && <button className="btn btn-danger btn-sm" onClick={() => withdraw(a)}>Withdraw</button>}

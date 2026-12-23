@@ -25,7 +25,7 @@ export default function Opportunities() {
 
   return (
     <div className="container section">
-      <h1 style={{ fontSize: '1.9rem' }}>Volunteering opportunities</h1>
+      <h1 style={{ fontSize: '1.9rem' }}>Opportunities</h1>
       <form className="filters" role="search" aria-label="Search and filter opportunities" onSubmit={(e) => e.preventDefault()}>
         <div className="field grow"><label htmlFor="q">Search</label><input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, organization or keyword" /></div>
         <div className="field"><label htmlFor="cat">Category</label>
@@ -33,16 +33,16 @@ export default function Opportunities() {
         <div className="field"><label htmlFor="loc">Location</label>
           <select id="loc" value={location} onChange={(e) => setLocation(e.target.value)}><option value="all">All Locations</option><option>Islamabad</option><option>Rawalpindi</option><option>NUST Campus</option></select></div>
         <div className="field"><label htmlFor="avail">Availability</label>
-          <select id="avail" value={availability} onChange={(e) => setAvailability(e.target.value)}><option value="all">All Opportunities</option><option value="available">Available Opportunities</option><option value="full">Fully Booked Opportunities</option></select></div>
+          <select id="avail" value={availability} onChange={(e) => setAvailability(e.target.value)}><option value="all">All</option><option value="available">Spots open</option><option value="full">Fully booked</option></select></div>
         <div className="field"><label htmlFor="sort">Sort by</label>
           <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)}><option value="date">Soonest first</option><option value="slots">Most spots left</option></select></div>
-        <button type="button" className="btn btn-secondary" onClick={clear}>Clear Filters</button>
+        <button type="button" className="btn btn-secondary" onClick={clear}>Reset</button>
       </form>
       {loading && <Loading text="Loading opportunities…" />}
       {error && <ErrorBox message={error} onRetry={reload} />}
       {data && (data.opportunities.length === 0
         ? <Empty>No opportunities found. Try changing your search or filters.</Empty>
-        : <><p className="result-count" aria-live="polite">Showing {data.opportunities.length} opportunities</p>
+        : <><p className="result-count" aria-live="polite">{data.opportunities.length} {data.opportunities.length === 1 ? 'opportunity' : 'opportunities'}</p>
             <div className="grid">{data.opportunities.map((o) => <OpportunityCard key={o._id} o={o} />)}</div></>)}
     </div>
   );

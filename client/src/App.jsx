@@ -4,7 +4,7 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import { Loading, ErrorBox } from './components/States.jsx';
 import { useAuth } from './context/AuthContext.jsx';
-import Home from './pages/Home.jsx';
+import Home, { ContactForm } from './pages/Home.jsx';
 import Opportunities from './pages/Opportunities.jsx';
 import OpportunityDetail from './pages/OpportunityDetail.jsx';
 import AuthPage from './pages/AuthPage.jsx';
@@ -42,6 +42,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/opportunities" element={<Opportunities />} />
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />
+          <Route path="/contact" element={<ContactForm />} />
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/my-applications" element={<Protected role="student"><MyApplications /></Protected>} />

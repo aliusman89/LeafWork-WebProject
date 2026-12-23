@@ -6,16 +6,19 @@ export default function OpportunityCard({ o }) {
   const full = o.availableSlots === 0;
   return (
     <article className={'card' + (full ? ' full' : '')}>
-      <span className="tag">{o.category}</span>
+      <div className="card-head"><span className="tag" data-category={o.category}>{o.category}</span>
+        <span>{o.duration}</span>
+      </div>
       <h3>{o.title}</h3>
       <p className="org">{o.organization}</p>
       <p className="desc">{o.description}</p>
-      <SlotMeter available={o.availableSlots} total={o.totalVolunteers} />
       <dl className="meta">
         <div><dt>Location</dt><dd>{o.location}</dd></div>
-        <div><dt>Date</dt><dd>{fmtDate(o.eventDate)}</dd></div>
+        <div><dt>Event</dt><dd>{fmtDate(o.eventDate)}</dd></div>
+        <div><dt>Apply by</dt><dd>{fmtDate(o.deadline)}</dd></div>
       </dl>
-      <Link className={'btn ' + (full ? 'btn-secondary' : 'btn-primary')} to={'/opportunities/' + o._id}>View Details</Link>
+      <SlotMeter available={o.availableSlots} total={o.totalVolunteers} />
+      <Link className={'btn ' + (full ? 'btn-secondary' : 'btn-primary')} to={'/opportunities/' + o._id}>View details →</Link>
     </article>
   );
 }

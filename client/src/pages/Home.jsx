@@ -11,26 +11,12 @@ function Summary() {
   const { data, loading, error, reload } = useFetch(() => api('/stats/summary'), []);
   if (loading) return <Loading text="Loading summary…" />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
-  const max = Math.max(1, ...data.byCategory.map((c) => c.count));
   return (
-    <>
-      <div className="stat-row">
-        <div className="stat-card"><strong>{data.opportunities}</strong><span>Opportunities listed</span></div>
-        <div className="stat-card"><strong>{data.openSlots}</strong><span>Spots still open</span></div>
-        <div className="stat-card"><strong>{data.applications}</strong><span>Applications made</span></div>
-        <div className="stat-card"><strong>{data.volunteers}</strong><span>Students registered</span></div>
-      </div>
-      <div className="panel">
-        <h3>Where volunteers are needed</h3>
-        {data.byCategory.map((c) => (
-          <div className="bar-row" key={c.category}>
-            <span>{c.category}</span>
-            <div className="meter" aria-hidden="true"><span style={{ width: (c.count / max) * 100 + '%' }} /></div>
-            <b>{c.count}</b>
-          </div>
-        ))}
-      </div>
-    </>
+    <dl className="stats">
+      <div><dt>Open spots</dt><dd>{data.openSlots}</dd></div>
+      <div><dt>Students</dt><dd>{data.volunteers}</dd></div>
+      <div><dt>Applications</dt><dd>{data.applications}</dd></div>
+    </dl>
   );
 }
 
@@ -38,10 +24,11 @@ function Upcoming() {
   const { data, loading, error, reload } = useFetch(() => api('/opportunities', { params: { availability: 'available', limit: 3 } }), []);
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
-  return <div className="grid">{data.opportunities.map((o) => <OpportunityCard key={o._id} o={o} />)}</div>;
+  if (!data.opportunities.length) return <p className="empty">No open spots right now. Check back for new events.</p>;
+  return <div className="grid upcoming">{data.opportunities.map((o) => <OpportunityCard key={o._id} o={o} />)}</div>;
 }
 
-function ContactForm() {
+export function ContactForm() {
   const toast = useToast();
   const [v, setV] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState({});
@@ -54,66 +41,32 @@ function ContactForm() {
     finally { setBusy(false); }
   }
   return (
-    <form onSubmit={submit}>
+    <div className="container section"><form className="panel narrow" onSubmit={submit}>
+      <h1>Contact us</h1>
       <Field label="Name" id="c-name" error={errors.name}><input id="c-name" required minLength={2} maxLength={60} value={v.name} onChange={set('name')} autoComplete="name" /></Field>
       <Field label="Email" id="c-email" error={errors.email}><input id="c-email" type="email" required value={v.email} onChange={set('email')} autoComplete="email" /></Field>
       <Field label="Message" id="c-message" error={errors.message}><textarea id="c-message" rows={4} required minLength={10} maxLength={500} value={v.message} onChange={set('message')} /></Field>
       <button className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</button>
-    </form>
+    </form></div>
   );
 }
 
 export default function Home() {
   return (
-    <>
-      <section className="hero container">
+    <div className="container landing">
+      <section className="hero">
         <div className="hero-text">
-          <h1>Make your time matter.</h1>
-          <p>Find a local project, apply for a spot and build a printable record of your volunteer hours.</p>
-          <div className="hero-actions">
-            <Link className="btn btn-primary" to="/opportunities">Browse Opportunities</Link>
-            <Link className="text-link" to="/#how-it-works">Learn more</Link>
-          </div>
-        </div>
-        <figure className="hero-image"><img src="/hero.svg" alt="Illustration of volunteers planting saplings on a green hillside" /></figure>
-      </section>
-
-      <section className="container" style={{ paddingBottom: 48 }}><Summary /></section>
-
-      <section id="how-it-works" className="band">
-        <div className="container">
-          <h2>How it works</h2>
-          <ol className="steps">
-            <li><span className="step-num">1</span><h3>Discover</h3><p>Browse opportunities that match your interests and availability.</p></li>
-            <li><span className="step-num">2</span><h3>Apply</h3><p>Explore the details and submit your application through the platform.</p></li>
-            <li><span className="step-num">3</span><h3>Make a difference</h3><p>Join the initiative, contribute your time and help your community.</p></li>
-          </ol>
+          <span className="eyebrow">Islamabad &amp; Rawalpindi</span>
+          <h1>Volunteer <em>locally.</em></h1>
+          <p>Find a cause near campus, join a team and keep a record of your verified hours.</p>
+          <Link className="btn btn-primary" to="/opportunities">Explore opportunities <span aria-hidden="true">→</span></Link>
         </div>
       </section>
-
-      <section className="container section">
-        <div className="toolbar"><h2>Coming up soon</h2><Link to="/opportunities">See all opportunities</Link></div>
+      <section className="featured">
+        <div className="toolbar"><h2>Upcoming opportunities</h2><Link to="/opportunities">View all →</Link></div>
         <Upcoming />
       </section>
-
-      <section id="about" className="band">
-        <div className="container about">
-          <div>
-            <h2>About us</h2>
-            <p>Leafwork started as a simple idea: students want to help, but the information is scattered across society posters, WhatsApp groups and word of mouth. We bring those listings into one place.</p>
-            <p>Societies and nonprofits post their drives here and review who applies; students search, apply and track their applications. We work to get more students into social work, support the groups that run these drives, spread environmental awareness, back education initiatives and make volunteering easier to reach.</p>
-          </div>
-          <aside className="about-aside" aria-label="Focus areas">
-            <h3>What we focus on</h3>
-            <ul><li>Student participation in social work</li><li>Support for nonprofit organizations</li><li>Environmental awareness</li><li>Educational initiatives</li><li>Accessible volunteering</li></ul>
-          </aside>
-        </div>
-      </section>
-
-      <section id="contact" className="container section contact">
-        <div><h2>Contact</h2><p>Questions about a listing, or want your society's drive added? Send us a note.</p><p>Demo address: <strong>demo@leafwork.example</strong></p></div>
-        <ContactForm />
-      </section>
-    </>
+      <Summary />
+    </div>
   );
 }
