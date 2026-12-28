@@ -313,3 +313,11 @@ summary { cursor:pointer; color:var(--green); font-size:.92rem; }
   .org-row .app-actions { gap:6px; }
   .org-row .btn { padding-inline:9px; }
 }
+
+/* filter dropdowns: give the arrow some space */
+.filters select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
