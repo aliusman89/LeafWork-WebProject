@@ -20,7 +20,7 @@ export default function ApplicationForm({ initial = { phone: '', department: '',
   return (
     <form onSubmit={submit}>
       <Field label="Contact number" id="phone" error={errors.phone}>
-        <input id="phone" type="tel" required value={v.phone} onChange={set('phone')} placeholder="0300-1234567" pattern="(\+92|0)3[0-9]{2}-?[0-9]{7}" />
+        <input id="phone" type="tel" required value={v.phone} onChange={set('phone')} placeholder="0300-1234567" pattern="(\+92|0)3[0-9]{2}-?[0-9]{7}" autoComplete="tel" />
       </Field>
       <Field label="University / Department" id="department" error={errors.department}>
         <input id="department" required minLength={3} maxLength={80} value={v.department} onChange={set('department')} />
