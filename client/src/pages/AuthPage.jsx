@@ -49,6 +49,7 @@ export default function AuthPage({ mode }) {
             <Field label="Organization / society name" id="organization" error={errors.organization}><input id="organization" required value={v.organization} onChange={set('organization')} /></Field>
             <Field label="Organizer invite code" id="inviteCode" error={errors.inviteCode}><input id="inviteCode" required value={v.inviteCode} onChange={set('inviteCode')} /></Field></>}
           <Field label="Password" id="password" error={errors.password}><input id="password" type={showPassword ? 'text' : 'password'} required minLength={register ? 8 : 1} maxLength={72} value={v.password} onChange={set('password')} autoComplete={register ? 'new-password' : 'current-password'} /></Field>
+          {register && <p className="muted">Use at least 8 characters.</p>}
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowPassword(!showPassword)}>
             {showPassword ? 'Hide password' : 'Show password'}
           </button>
