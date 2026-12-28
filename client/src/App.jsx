@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import { Loading, ErrorBox } from './components/States.jsx';
@@ -47,7 +47,7 @@ export default function App() {
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/my-applications" element={<Protected role="student"><MyApplications /></Protected>} />
           <Route path="/organizer" element={<Protected role="organizer"><Organizer /></Protected>} />
-          <Route path="*" element={<div className="container section"><ErrorBox message="Page not found." /></div>} />
+          <Route path="*" element={<div className="container section"><ErrorBox message="Page not found." /><Link to="/">Back to home</Link></div>} />
         </Routes>
       </main>
       <Footer />
