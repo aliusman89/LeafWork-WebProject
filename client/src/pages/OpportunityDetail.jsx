@@ -36,7 +36,7 @@ export default function OpportunityDetail() {
       <Link className="back-link" to="/opportunities">Back to all opportunities</Link>
       <div className="detail-layout">
         <article>
-          <span className="tag">{o.category}</span>
+          <span className="tag" data-category={o.category}>{o.category}</span>
           <h1 style={{ fontSize: '1.9rem' }}>{o.title}</h1>
           <p className="org">{o.organization}</p>
           <p>{o.description}</p>
