@@ -15,6 +15,7 @@ export default function AuthPage({ mode }) {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
 
   async function submit(e) {
@@ -47,7 +48,10 @@ export default function AuthPage({ mode }) {
           {register && role === 'organizer' && <>
             <Field label="Organization / society name" id="organization" error={errors.organization}><input id="organization" required value={v.organization} onChange={set('organization')} /></Field>
             <Field label="Organizer invite code" id="inviteCode" error={errors.inviteCode}><input id="inviteCode" required value={v.inviteCode} onChange={set('inviteCode')} /></Field></>}
-          <Field label="Password" id="password" error={errors.password}><input id="password" type="password" required minLength={register ? 8 : 1} maxLength={72} value={v.password} onChange={set('password')} autoComplete={register ? 'new-password' : 'current-password'} /></Field>
+          <Field label="Password" id="password" error={errors.password}><input id="password" type={showPassword ? 'text' : 'password'} required minLength={register ? 8 : 1} maxLength={72} value={v.password} onChange={set('password')} autoComplete={register ? 'new-password' : 'current-password'} /></Field>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowPassword(!showPassword)}>
+            {showPassword ? 'Hide password' : 'Show password'}
+          </button>
           <p className="form-message" role="alert">{message}</p>
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
         </form>
