@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useFetch } from '../useFetch.js';
@@ -16,6 +16,12 @@ export default function OpportunityDetail() {
   const toast = useToast();
   const [applied, setApplied] = useState(false);
   const { data, loading, error, reload } = useFetch(() => api('/opportunities/' + id), [id]);
+
+  // Show the event name in the browser tab, and restore the site title on leaving.
+  useEffect(() => {
+    if (data) document.title = data.opportunity.title + ' – Leafwork';
+    return () => { document.title = 'Leafwork – Volunteer Opportunity Board'; };
+  }, [data]);
 
   if (loading) return <div className="container section"><Loading /></div>;
   if (error) return <div className="container section"><ErrorBox message={error} onRetry={reload} /></div>;
