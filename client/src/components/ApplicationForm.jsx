@@ -27,6 +27,7 @@ export default function ApplicationForm({ initial = { phone: '', department: '',
       </Field>
       <Field label="Why do you want to volunteer?" id="motivation" error={errors.motivation}>
         <textarea id="motivation" rows={4} required minLength={20} maxLength={400} value={v.motivation} onChange={set('motivation')} />
+        <small className="muted">{v.motivation.length}/400 characters</small>
       </Field>
       <p className="form-message" role="alert">{message}</p>
       <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
