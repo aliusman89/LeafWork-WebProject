@@ -33,13 +33,13 @@ export default function MyApplications() {
       <h1 style={{ fontSize: '1.9rem' }}>My applications</h1>
       {data && <section className="record" aria-label="Verified service">
         <div className="toolbar">
-          <div><h2>Leafwork service record</h2><p>{user.fullName} ? {user.studentId}</p></div>
+          <div><h2>Leafwork service record</h2><p>{user.fullName} · {user.studentId}</p></div>
           {records.length > 0 && <button className="btn btn-secondary btn-sm" onClick={() => window.print()}>Print record</button>}
         </div>
         <strong>{total} verified hours</strong> across {records.length} {records.length === 1 ? 'event' : 'events'}
         {records.length === 0 && <p>After you volunteer, your organizer can verify your hours here.</p>}
         {records.map(({ _id, attendance: r }) => <div key={_id} className="toolbar entry">
-          <div><b>{r.title}</b><br />{r.organization} ? {fmtDate(r.eventDate)}</div>
+          <div><b>{r.title}</b><br />{r.organization} · {fmtDate(r.eventDate)}</div>
           <b>{r.hours} h</b>
         </div>)}
       </section>}
